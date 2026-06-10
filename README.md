@@ -41,7 +41,7 @@ optimizer from burning tokens by iterating internally.
 
 ### profiler
 
-Intelligence level: low (cheap model, e.g. `kimi-k2.5`)
+Intelligence level: low (cheap model, e.g. `gpt-4o-mini`)
 
 Runs profiling and benchmarking tools and returns extremely concise, structured
 output. It never writes code and never interprets the metrics.
@@ -206,7 +206,7 @@ You can edit `agents/*.md` to set a `model:` in the frontmatter. Example:
 ```yaml
 ---
 name: profiler
-model: kimi-k2.5
+model: gpt-4o-mini
 ---
 ```
 

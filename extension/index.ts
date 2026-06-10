@@ -164,34 +164,41 @@ function aggregateUsage() {
 	return total;
 }
 
-function updateWidget(ctx: any) {
+function buildWidgetLines(): string[] {
 	const lines: string[] = [];
-	lines.push("╔═══ HPC Optimizer Call Stack ═══╗");
+	lines.push("═══ HPC Optimizer Call Stack ═══");
 
 	if (activeCalls.size > 0) {
-		lines.push("║ ▶ ACTIVE:");
+		lines.push("▶ ACTIVE:");
 		for (const [, info] of activeCalls) {
 			const preview = info.task.length > 48 ? info.task.slice(0, 48) + "…" : info.task;
-			lines.push(`║   • ${info.agent}: ${preview}`);
+			lines.push(`  • ${info.agent}: ${preview}`);
 		}
 	} else {
-		lines.push("║ (no active subagents)");
+		lines.push("(no active subagents)");
 	}
 
 	if (callHistory.length > 0) {
-		lines.push("║ ▶ HISTORY:");
+		lines.push("▶ HISTORY:");
 		for (const h of callHistory.slice(-6)) {
 			const icon = h.status === "success" ? "✓" : h.status === "error" ? "✗" : "⊘";
 			const duration = ((h.endTime - h.startTime) / 1000).toFixed(1);
-			lines.push(`║   ${icon} ${h.agent} (${duration}s)`);
+			lines.push(`  ${icon} ${h.agent} (${duration}s)`);
 		}
 	}
 
 	const u = aggregateUsage();
-	lines.push("║ ───────────────────────────────");
-	lines.push(`║  Total: ↑${u.input} ↓${u.output}  $${u.cost.toFixed(4)}  ${u.turns} turns`);
-	lines.push("╚════════════════════════════════╝");
-	ctx.ui.setWidget("hpc-optimizer", lines);
+	lines.push("───────────────────────────────");
+	lines.push(`Total: ↑${u.input} ↓${u.output}  $${u.cost.toFixed(4)}  ${u.turns} turns`);
+	return lines;
+}
+
+function updateWidget(ctx: any) {
+	const lines = buildWidgetLines();
+	ctx.ui.setWidget("hpc-optimizer", () => ({
+		render: () => lines,
+		invalidate: () => {},
+	}));
 }
 
 /* ───────────────────────────────────────────────
